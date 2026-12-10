@@ -10,9 +10,8 @@ import com.showroom.showroom_back.domain.common.exception.AdminNotFoundException
 import com.showroom.showroom_back.domain.common.exception.InvalidCredentialsException;
 import com.showroom.showroom_back.domain.shared.valueobjects.AdminEmail;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
-@Component
+
 @RequiredArgsConstructor
 public class AuthenticateAdminUseCase implements AuthenticateAdminInputPort {
 
