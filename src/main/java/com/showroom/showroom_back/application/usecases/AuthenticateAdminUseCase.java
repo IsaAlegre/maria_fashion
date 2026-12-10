@@ -4,12 +4,12 @@ import com.showroom.showroom_back.application.port.input.AuthenticateAdminInputP
 import com.showroom.showroom_back.application.port.input.dto.AuthenticateAdminCommand;
 import com.showroom.showroom_back.application.port.output.AdminRepositoryPort;
 import com.showroom.showroom_back.application.port.output.JwtTokenPort;
+import com.showroom.showroom_back.application.port.output.PasswordHasherPort;
 import com.showroom.showroom_back.domain.admin.Admin;
 import com.showroom.showroom_back.domain.common.exception.AdminNotFoundException;
 import com.showroom.showroom_back.domain.common.exception.InvalidCredentialsException;
 import com.showroom.showroom_back.domain.shared.valueobjects.AdminEmail;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,7 +18,7 @@ public class AuthenticateAdminUseCase implements AuthenticateAdminInputPort {
 
     private final AdminRepositoryPort adminRepository;
     private final JwtTokenPort jwtTokenPort;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordHasherPort passwordHasher;
 
     @Override
     public String execute(AuthenticateAdminCommand command) {
@@ -26,10 +26,11 @@ public class AuthenticateAdminUseCase implements AuthenticateAdminInputPort {
         try {
             admin = adminRepository.findByEmail(AdminEmail.of(command.email()));
         } catch (AdminNotFoundException e) {
+            // Mismo error que contraseña incorrecta: no revelar qué emails existen
             throw new InvalidCredentialsException();
         }
 
-        if (!passwordEncoder.matches(command.password(), admin.password().hashedValue())) {
+        if (!passwordHasher.matches(command.password(), admin.password().hashedValue())) {
             throw new InvalidCredentialsException();
         }
 
